@@ -15,7 +15,7 @@ def transactions(path):
         if reader.fieldnames != ["transaction_id", "account", "amount_cents"]:
             raise ValueError(f"{path}: unexpected CSV header")
         for line, row in enumerate(reader, 2):
-            if None in row or not all(row.values()):
+            if None in row or not all(value and value.strip() for value in row.values()):
                 raise ValueError(f"{path}:{line}: incomplete transaction")
             yield row["transaction_id"], row["account"], int(row["amount_cents"])
 

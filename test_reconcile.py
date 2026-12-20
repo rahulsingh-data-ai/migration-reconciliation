@@ -25,3 +25,12 @@ class ReconciliationTests(unittest.TestCase):
             issues = {(r["transaction_id"], r["issue"]) for r in report["discrepancies"]}
             self.assertIn(("TX-101", "amount_changed"), issues)
             self.assertIn(("X", "unexpected_in_target"), issues)
+
+    def test_whitespace_only_fields_are_incomplete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            snapshot = Path(temp) / "snapshot.csv"
+            for row in ("   ,A,100", "X,\t,100", "X,A,   "):
+                with self.subTest(row=row):
+                    snapshot.write_text(f"transaction_id,account,amount_cents\n{row}\n")
+                    with self.assertRaisesRegex(ValueError, "snapshot.csv:2: incomplete transaction"):
+                        reconcile(snapshot, snapshot)
